@@ -1,0 +1,679 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xurl}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Pb}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\eps}{\epsilon}
+\newcommand{\Maj}{\mathrm{Maj}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\sgn}{\operatorname{sgn}}
+
+\title[Many-player agreement on odd Boolean functions]{Many-player agreement on odd Boolean functions: the low-noise threshold of one bit and a dictator bound at high noise}
+
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+
+\begin{document}
+
+\begin{abstract}
+Each of $r$ players sees a uniform string $x\in\{-1,1\}^n$ through an independent channel that flips each bit with probability $\eps$, and all players apply the same odd Boolean function. We ask when a single input bit maximizes the probability that all outputs agree. For odd $n\to\infty$ and $r/n\to\infty$, the first flip probability $\eps_*$ at which some odd or balanced function beats a single bit satisfies $r\sqrt n\,\eps_*\to\sqrt{8/\pi}$. Below this threshold signed coordinates are the only optimizers. Above it, full majority attains the optimal leading term and every optimizer is close to it. If $r/n^{3/2}\to\infty$, the expansion gains a second term $4/(\pi n)$, again for odd and for balanced functions. The proof bounds the disagreement through a quantity built from the inverse Laplacian of the cube. It gives a short independent proof of the cube partition inequality conjectured by Kahn and Park and proved by Durcik, Ivanisvili, Roos and Xie, with the optimal coefficient for odd $n$ up to an additive $o(1)$. For $c=r(1-2\eps)\le1$, a signed coordinate is the unique optimal odd function in every dimension, with an explicit gap; for $r\le5$ this is a theorem of Yu. We also determine the best subset majority when $r$ grows like $n^a$ with $a>1/2$, and we correct one clause of a computer-assisted statement of Mossel and O'Donnell for five bits and eleven players.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The problem}
+Let $x$ be uniform on $\{-1,1\}^n$. Each of $r$ players receives $y^{(j)}=x\odot\xi^{(j)}$, where $\odot$ is the coordinatewise product and the $\xi^{(j)}_i$, $1\le j\le r$, $1\le i\le n$, are independent signs with $\Pb[\xi^{(j)}_i=-1]=\eps\in(0,1/2)$. All players apply the same function $f\colon\{-1,1\}^n\to\{-1,1\}$, and we write
+\[
+ P_f=P_{r,\eps}(f)=\Pb\big[f(y^{(1)})=\dots=f(y^{(r)})\big],\qquad \rho=1-2\eps .
+\]
+The function is balanced if $\E f=0$ and odd if $f(-x)=-f(x)$; odd functions are balanced, and they are the antisymmetric functions of Mossel and O'Donnell~\cite{MO05}, whose common output is a uniform bit when the players agree. A signed coordinate is a function $\pm x_i$; it is also called a dictator, and its agreement probability is $(1-\eps)^r+\eps^r$. For odd $k\le n$, $\Maj_k$ is the majority of the first $k$ coordinates. Mossel and O'Donnell~\cite[Conjecture~O]{MO05} conjectured that for all $r$, $\eps$ and odd $n$ the best odd function is $\Maj_k$ for some odd $k\le n$; O'Donnell lists the question among the open problems of the field~\cite{OD12}. They proved that restricting all players to one function loses nothing, within any class of functions~\cite[Proposition~3.3]{MO05}, and that an optimal protocol consists of one left-monotone function up to permutations and sign changes of the coordinates~\cite[Theorem~1.4]{MO05}. Throughout, $C=\sqrt{8/\pi}=1.5957\ldots$ and, for odd $n$, $m=(n+1)/2$ and $b_n=2^{1-n}\binom nm$, the fraction of inputs on which $\Maj_n$ is sensitive; Stirling's formula gives $b_n=C/\sqrt n+O(n^{-3/2})$. The distance between two functions is $\dist(f,g)=\Pb[f(x)\ne g(x)]$.
+
+Let $\eps_*=\eps_*(n,r)$ be the infimum of those $\eps\in(0,1/2)$ at which some odd $f$ has $P_f>P_{x_1}$, and let $\eps_*^{\rm bal}$ be the same infimum over balanced $f$ (an empty infimum is $1/2$). We take an infimum because we do not know that the set of $\eps$ at which some function beats $x_1$ is an interval.
+
+\subsection{Results at low noise}
+
+\begin{theorem}\label{thm:low}
+Let $n\to\infty$ through odd integers and let $r=r(n)$ satisfy $r/n\to\infty$.
+\begin{enumerate}
+\item For each fixed $0<\eta<C$ and all sufficiently large $n$: whenever $0<r\eps\sqrt n\le C-\eta$, every balanced $f$ that is not a signed coordinate has $P_f<P_{x_1}$.
+\item If $r\eps\sqrt n\to c\in(0,\infty)$, then
+\[
+ \sqrt n\,\min_{f\ \rm balanced}(1-P_f)\to\min(c,C),
+\]
+and the same holds with the minimum over odd $f$. If $c>C$, then $P_{\Maj_n}>P_{x_1}$ for all large $n$.
+\item $r\sqrt n\,\eps_*\to C$ and $r\sqrt n\,\eps_*^{\rm bal}\to C$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}\label{thm:shape}
+In the setting of Theorem~\ref{thm:low}(2), let $f_n$ be balanced functions of $n$ variables with $\sqrt n(1-P_{f_n})\to\min(c,C)$.
+\begin{enumerate}
+\item If $c<C$, the distance from $f_n$ to the set of signed coordinates tends to $0$.
+\item Suppose that each $f_n$ becomes nondecreasing after changing the signs of some of its inputs, i.e.\ $x\mapsto f_n(\sigma\odot x)$ is nondecreasing for some $\sigma=\sigma_n\in\{-1,1\}^n$. If $c>C$, then $\dist(f_n,\Maj_n(\sigma\odot\cdot))\to0$. If $c=C$, the distance from $f_n$ to the union of the signed coordinates and the functions $\Maj_n(\sigma'\odot\cdot)$, $\sigma'\in\{-1,1\}^n$, tends to $0$.
+\item Every maximizer of $P_f$ over odd functions, or over balanced functions, satisfies the hypotheses of part~(2).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}\label{thm:second}
+If $n\to\infty$ through odd integers and $r/n^{3/2}\to\infty$, then
+\[
+ r\eps_*=\frac{\sqrt{8/\pi}}{\sqrt n}+\frac{4}{\pi n}+o\Big(\frac1n\Big).
+\]
+The same expansion holds for $r\eps_*^{\rm bal}$.
+\end{theorem}
+
+The term $o(1/n)$ is not effective. It comes from the estimate $\max_sU_n(s)=U_n(m)+o(1)$ of Lemma~\ref{lem:Umax}, which is proved by dominated convergence and has no rate; numerically the convergence is slow (Remark~\ref{rem:umax}). At finite $n$ we do not use the asymptotic expansion: Remark~\ref{rem:brackets} gives rigorous brackets for $r\sqrt n\,\eps_*$ computed at seven pairs $(n,r)$, for example $[1.66765,1.67606]$ at $n=255$, $r=6{,}502{,}500{,}000$.
+
+The proofs rest on a function $J$ on the cube (Section~\ref{sec:J}): with $g$ the preimage of a balanced $f$ under the operator $\sum_iD_i$, $J(x)=\sum_{i}D_if(x)D_ig(x)$ averages to exactly one, and it is bounded at each vertex by a function of the sensitivity $s(x)$ alone. Comparing the disagreement at each vertex with $\ell(\eps)J(x)$, where $1-\ell(\eps)$ is the agreement of a signed coordinate, proves Theorem~\ref{thm:low}. The sharp constant comes from the bound $J\le(\sqrt{\pi/8}+o(1))\sqrt n$, and the same bound gives the asymptotic constant in a cube partition inequality of Durcik, Ivanisvili, Roos and Xie~\cite[Theorem~1.2]{DIRX26} (Corollary~\ref{cor:partition}). The bound in terms of $s(x)$ has an exact rational form $U_n(s)$ (Lemma~\ref{lem:GU}), and $\max_sU_n(s)=1/b_n+o(1)$; this yields the second term in Theorem~\ref{thm:second}, for odd and for balanced functions.
+
+\subsection{Player counts growing as a power of the dimension}
+For odd $k\le n$ let $D_k=1-P_{\Maj_k}$.
+
+\begin{theorem}\label{thm:power}
+Let $n\to\infty$ through odd integers, $r/n^a\to\lambda>0$ with fixed $a>1/2$, and $r\eps\sqrt n\to c>0$. Put $h=a/(a-1/2)>1$ and
+\[
+ M(c)=\begin{cases} C\lfloor h\rfloor,& h\notin\mathbb Z,\\ C\big[j-\exp\bigl(-c^j/(2^jj!\,\lambda^{j-1})\bigr)\big],& h=j\in\mathbb Z.\end{cases}
+\]
+\begin{enumerate}
+\item $\sqrt n\min_{k\ {\rm odd},\,k\le n}D_k\to\min\{c,M(c)\}$; the term $c$ is the limit for $k=1$ and $M(c)$ the limit for $k=n$. If $c<M(c)$, then $k=1$ is the unique optimal size for all large $n$; if $c>M(c)$, every optimal size satisfies $k/n\to1$.
+\item If only $r/\sqrt n\to\infty$ is assumed (with $r\eps\sqrt n\to c\in(0,\infty)$), then every sequence of balanced functions satisfies $\liminf_n\sqrt n(1-P_f)\ge\min(c,C)$.
+\end{enumerate}
+\end{theorem}
+
+For $r/n\to1$ ($a=1$, $\lambda=1$, $h=2$) the comparison is between $c$ and $C(2-e^{-c^2/8})$, which cross once, at $c=2.42764\ldots$; for $3/4<a<1$ it is between $c$ and $2C$; for $a>1$ it is between $c$ and $C$, and Theorem~\ref{thm:low} then applies to all balanced functions. By part~(2), for $0<c\le C$ the leading optimal value is $c$, attained by a signed coordinate, as soon as $r/\sqrt n\to\infty$. For $1/2<a\le1$ and $c$ above the crossing, the value $M(c)$ exceeds $C$, and the leading optimum over all balanced functions is not determined here.
+
+\subsection{High noise in every dimension}
+
+\begin{theorem}\label{thm:dict}
+Let $r\ge2$ and $0<c=r(1-2\eps)\le1$. For every $n$ and every odd $f\colon\{-1,1\}^n\to\{-1,1\}$,
+\[
+ P_{x_1}-P_f\ \ge\ 2^{1-r}\Big(1-\frac1r\Big)\frac{c^2\,d(f)}{200},
+\]
+where $d(f)$ is the distance from $f$ to the nearest signed coordinate. In particular the signed coordinates are the only odd maximizers of $P_f$, and by~\cite[Proposition~3.3]{MO05} the only optimal antisymmetric protocols are those in which all players use one signed coordinate.
+\end{theorem}
+
+The bound does not depend on $n$, so it applies when the dimension grows with the number of players. No version of Theorem~\ref{thm:dict} that holds for all large $r$ can allow $c$ larger than $2.1226$: if $n\ge3$ is fixed and $r\to\infty$ with $r(1-2\eps)\to c$, then $2^{r-1}P_f\to\E\cosh(cL_f)$, where $L_f$ is the first-degree part of the Fourier expansion of $f$, so $\Maj_3$ beats $x_1$ as soon as $\cosh(c/2)^3>\cosh c$, that is for $c>2.12255\ldots$ (Remark~\ref{rem:dict}).
+
+\subsection{Five bits}
+
+\begin{proposition}\label{prop:five}
+Let $n=5$ and $r=11$. There are $0<\eps_1<\eps_2<\eps_3<1/2$, with $\eps_1=0.1604914\ldots$, $\eps_2=0.2018345\ldots$, $\eps_3=0.3361581\ldots$, such that the best antisymmetric protocol is unique up to permutations and sign changes of the coordinates on each of the open intervals $(0,\eps_1)$, $(\eps_1,\eps_2)$, $(\eps_2,\eps_3)$, $(\eps_3,1/2)$, and is, in this order, all players using $\Maj_1$, $\Maj_5$, $\Maj_3$, $\Maj_1$. For $r=10$ the best protocol is $\Maj_1$, $\Maj_3$, $\Maj_1$ on the intervals cut by $0.2192793\ldots$ and $0.2820971\ldots$.
+\end{proposition}
+
+Mossel and O'Donnell~\cite[Fact~5.1]{MO05} state that for $n=5$ and $10$ or $11$ players there are $\eps'<\eps''$ (depending on the number of players) such that $\Maj_3$ is the best antisymmetric protocol on $[\eps',\eps'']$ and $\Maj_1$ elsewhere. Proposition~\ref{prop:five} confirms this for ten players and shows that for eleven players $\Maj_5$ is strictly best on an interval. At $\eps=1/6$, for instance, the agreement probabilities of $\Maj_1$, $\Maj_3$, $\Maj_5$ are $0.1345879885$, $0.1348515494$, $0.1359333970$ (rounded), and
+\[
+ P_{11,1/6}(\Maj_5)-P_{11,1/6}(\Maj_3)=\frac{14122648246501861960392455}{13054193885589584050623873024}.
+\]
+
+\subsection{Relation to earlier work}\label{sec:prior}
+
+Mossel and O'Donnell~\cite{MO05} solved the cases $r=2,3$ (signed coordinates are optimal for all $n$ and $\eps$~\cite[Theorem~1.3]{MO05}), proved that for fixed odd $n$ and fixed $\eps$ the full majority is optimal for all sufficiently large $r$~\cite[Theorem~1.5]{MO05}, and proved that for fixed $n$ and $r$ a signed coordinate is the unique optimum for $\eps$ near $0$ and near $1/2$~\cite[Theorem~1.6]{MO05}; the low-noise half is~\cite[Proposition~4.3]{MO05}, whose proof compares one-flip events, and the high-noise half is~\cite[Proposition~4.4]{MO05}. The thresholds there depend on $n$ and $r$ and are not explicit. Theorem~\ref{thm:low} quantifies the low-noise half in the joint limit: the threshold is $r\eps\sqrt n\approx C$, and the competitor that takes over is the full majority. Theorem~\ref{thm:dict} quantifies the high-noise half with the explicit range $r(1-2\eps)\le1$, uniform in $n$, for odd functions. Mossel, O'Donnell, Regev, Steif and Sudakov~\cite[Theorem~4.1]{MORSS06} determined, for fixed $\rho$ and $r\to\infty$ with $n$ unrestricted, the optimal agreement probability $\tilde\Theta(r^{-\nu})$ with $\nu=1/\rho^2-1$; that regime has fixed noise and is disjoint from ours.
+
+Li and M\'edard~\cite[Theorem~3.1]{LM21} showed, for fixed $n$, fixed mean and $\alpha>1$, that $\E(T_\eps f)^\alpha$ (with $f$ taking values in $\{0,1\}$) is maximized by the lexicographic function when $\eps$ is sufficiently small and by a function of largest first-degree Fourier weight when $\eps$ is sufficiently close to $1/2$, and among balanced functions by the dictator in both cases. They extend this to the symmetric functional $\E[(T_\eps f)^\alpha+(1-T_\eps f)^\alpha]$, which for $\alpha=r$ is the agreement probability, and note that for balanced functions this case was proved by Mossel and O'Donnell~\cite[Corollary~3.3]{LM21}; it is~\cite[Theorem~1.6]{MO05}.
+
+Yu~\cite[Corollary~2]{Yu23} proved that for $\alpha\in[2,5]$ and every $\rho\in[0,1]$ dictators maximize the symmetric $\alpha$-stability, which up to an affine change is $\E[(T_\rho f)^\alpha+(1-T_\rho f)^\alpha]$, among all balanced $f\colon\{-1,1\}^n\to\{0,1\}$ in every dimension; Yu notes that the cases $\alpha=2$ and $\alpha=3$ are due to Witsenhausen and to Mossel and O'Donnell. With $\alpha=r$ this is our agreement probability, so for $r\le5$ the qualitative part of Theorem~\ref{thm:dict} is contained in~\cite{Yu23}, and it holds there for every noise level and all balanced functions. What is new in Theorem~\ref{thm:dict} is the range $r\ge6$ uniformly in $n$, together with uniqueness and an explicit gap for all $r$, again uniformly in $n$. Yu also showed~\cite[Theorem~4.5]{Yu24} that for every twice continuously differentiable strictly convex $\Phi$ and every $\rho\in(0,1)$ there is $\delta>0$ such that dictators beat every balanced $f$ whose distance to the nearest dictator lies in $(0,\delta]$, in every dimension. With $\Phi(t)=t^r+(1-t)^r$ this is a qualitative analogue of the near-dictator half of our proof (Section~\ref{sec:dict}); there $\delta$ is not explicit, while here the near-dictator region is $d<3/50$ and the rest of the cube is handled separately, at the price of the restriction $c\le1$.
+
+Our earlier note~\cite{Shm26} proves, by a computer-assisted comparison over all $319{,}124$ antisymmetric left-monotone functions on nine bits, that for $n\le9$ and $6\le r\le9$ a single bit is the best antisymmetric protocol at every $\eps$ (the cases $r\le5$ follow from~\cite{MO05,Yu23}), answering Open Problem~1 of~\cite{MO05} in those dimensions. That is a statement in fixed small dimension and all noise levels; Theorem~\ref{thm:dict} holds in every dimension but only for $r(1-2\eps)\le1$, and Theorems~\ref{thm:low} and~\ref{thm:second} concern the joint limit. Durcik, Ivanisvili, Roos and Xie~\cite[Theorem~1.2]{DIRX26} proved $|\nabla(A,B)|+\sqrt n\,|W|\ge1/2$ for every partition $(A,B,W)$ of the cube with $|A|=1/2$, as a consequence of their sharp computer-assisted isoperimetric inequality; Kahn and Park~\cite[Conjecture~1.3]{KP20} had conjectured this with an unspecified constant in place of $1$. Corollary~\ref{cor:partition} gives a short independent proof, with $\sqrt n$ improved to an explicit constant $\gamma_n\le\sqrt n$, and determines the optimal coefficient up to an additive $o(1)$ for odd $n$.
+
+\section{Preliminaries}\label{sec:prelim}
+
+For $u\in[-1,1]$ let $\xi$ have independent coordinates in $\{-1,1\}$ with $\E\xi_i=u$, and put $T_uf(x)=\E f(x\odot\xi)$. In Fourier terms $T_u\chi_A=u^{|A|}\chi_A$ for $\chi_A(x)=\prod_{i\in A}x_i$. One player's output, given $x$, has conditional mean $T_\rho f(x)$, so its probability of disagreeing with $f(x)$ is
+\[
+ p(x)=\tfrac12\bigl(1-f(x)T_\rho f(x)\bigr),
+\]
+and with $\ell(z)=1-(1-z)^r-z^r$ conditional independence gives
+\begin{equation}\label{eq:agree}
+ 1-P_f=\E\,\ell(p(x)),\qquad P_f=2^{-r}\E\big[(1+T_\rho f)^r+(1-T_\rho f)^r\big].
+\end{equation}
+For a signed coordinate $p\equiv\eps$, so $1-P_{x_1}=\ell(\eps)$. On $[0,1]$ we have $|\ell'|\le r$, and $\ell$ is increasing on $[0,1/2]$. Coordinate permutations and sign changes of inputs preserve $P_f$, oddness, balance and the sensitivity profile defined next.
+
+Write $x^{(i)}$ for $x$ with coordinate $i$ flipped, $x^B$ for $x$ with the coordinates in $B$ flipped, $D_ih(x)=\frac12(h(x)-h(x^{(i)}))$ (so $D_i\chi_A=\chi_A$ if $i\in A$ and $0$ otherwise), and let
+\[
+ S(x)=S_f(x)=\{i:f(x^{(i)})\ne f(x)\},\qquad s(x)=|S(x)|.
+\]
+Then $D_if(x)=f(x)\mathbf 1_{i\in S(x)}$, and $\Pb[i\in S]$ is the influence of coordinate $i$. For $f$ nondecreasing, conditioning on the other coordinates gives $\Pb[i\in S]=\E[f(x)x_i]$.
+
+\begin{lemma}\label{lem:deriv}
+Let $h\colon\{-1,1\}^n\to\mathbb R$, $x\in\{-1,1\}^n$ and $u\in[-1,1]$. With $\xi$ as above and $\xi^{i\pm}$ equal to $\xi$ with $\xi_i$ replaced by $\pm1$,
+\[
+ D_iT_uh(x)=\frac u2\,\E\big[h(x\odot\xi^{i+})-h(x\odot\xi^{i-})\big],
+\]
+and for $|u|<1$ this equals $u\,\E[h(x\odot\xi)(\xi_i-u)]/(1-u^2)$. Moreover $\sum_iD_iT_uh/u=\frac{d}{du}T_uh$ for $u\ne0$.
+\end{lemma}
+
+\begin{proof}
+Write $F(\pm)=\E h(x\odot\xi^{i\pm})$, an average over the coordinates other than $i$. Then $T_uh(x)=\frac{1+u}2F(+)+\frac{1-u}2F(-)$, while $T_uh(x^{(i)})$ is the same expression with $F(+)$ and $F(-)$ exchanged, which gives the first formula. Also $\E[h(x\odot\xi)(\xi_i-u)]=\frac{1+u}2(1-u)F(+)-\frac{1-u}2(1+u)F(-)=\frac{1-u^2}2(F(+)-F(-))$. The last identity follows from $D_iT_u\chi_A/u=u^{|A|-1}\chi_A\mathbf 1_{i\in A}$ and $\sum_i\mathbf 1_{i\in A}=|A|$.
+\end{proof}
+
+An identity of the same kind, for biased Rademacher variables, is the starting point of the dimension-free Pisier inequality of Ivanisvili, van Handel and Volberg~\cite{IvHV20}.
+
+For $|u|<1$, $\E|\xi_i-u|=1-u^2$. For two coordinates, $\xi_i+\xi_j-2u$ takes the values $2-2u$, $-2u$, $-2-2u$ with probabilities $(1+u)^2/4$, $(1-u^2)/2$, $(1-u)^2/4$, so
+\begin{equation}\label{eq:pair}
+ \E|\xi_i+\xi_j-2u|=(1-u^2)(1+u)\qquad(0\le u\le1).
+\end{equation}
+
+\section{A vertexwise quantity with average one}\label{sec:J}
+
+Let $f$ be balanced. Since $f$ has no constant Fourier term, $T_uf/u$ is a polynomial in $u$ and
+\[
+ g=\int_0^1T_uf\,\frac{du}u=\sum_{A\ne\emptyset}\frac{\widehat f(A)}{|A|}\chi_A
+\]
+is the preimage of $f$ under $L=\sum_iD_i$. Define
+\[
+ J(x)=f(x)\sum_{i\in S(x)}D_ig(x)=\sum_iD_if(x)\,D_ig(x)=\int_0^1f(x)\sum_{i\in S(x)}\frac{D_iT_uf(x)}u\,du .
+\]
+
+\begin{lemma}\label{lem:EJ}
+$\E J=1$, and $J(x)=0$ when $s(x)=0$.
+\end{lemma}
+
+\begin{proof}
+The $D_i$ are self-adjoint projections, so $\E J=\sum_i\langle D_if,D_ig\rangle=\langle f,Lg\rangle=\E f^2=1$.
+\end{proof}
+
+For integers $0\le s\le n$ put $a=s/n$, $w_i=1-a$ for $i\le s$ and $w_i=-a$ for $i>s$, and
+\[
+ \Gamma_n(s)=a+\int_0^1\frac{\E\big|\sum_{i=1}^nw_i(\xi_i-u)\big|}{1-u^2}\,du ,
+\]
+where $\xi$ has mean $u$; the integrand is at most $\sqrt{na(1-a)}/\sqrt{1-u^2}$, so $\Gamma_n(s)$ is finite.
+
+\begin{lemma}\label{lem:Jbounds}
+For balanced $f$ and every $x$, with $s=s(x)$:
+\begin{enumerate}
+\item $J(x)\le s-\frac12\lfloor s/2\rfloor$; in particular $J\le s$, and $J\le1$ if $s=1$;
+\item $J(x)\le\frac\pi2\sqrt s$;
+\item $J(x)\le\Gamma_n(s)$.
+\end{enumerate}
+\end{lemma}
+The bound (2), proved below through the semigroup $T_u$, resembles the semigroup proof of the $L^1$ Poincar\'e inequality on the cube with constant $\pi/2$~\cite{BELP08}.
+
+\begin{proof}
+By Lemma~\ref{lem:deriv}, for $B\subseteq S(x)$ and $0<u<1$,
+\[
+ f(x)\sum_{i\in B}\frac{D_iT_uf(x)}u=\frac{\E\big[f(x)f(x\odot\xi)\sum_{i\in B}(\xi_i-u)\big]}{1-u^2}\le\frac{\E\big|\sum_{i\in B}(\xi_i-u)\big|}{1-u^2}.
+\]
+For $|B|=1$ the right side is $1$, and for $|B|=2$ it is $1+u$ by~\eqref{eq:pair}. Splitting $S(x)$ into $\lfloor s/2\rfloor$ pairs and at most one singleton and integrating over $u\in(0,1)$ gives (1), since $\int_0^1(1+u)\,du=3/2$. For (2) take $B=S(x)$ and use $\E|\sum_{i\in B}(\xi_i-u)|\le\sqrt{s(1-u^2)}$ and $\int_0^1(1-u^2)^{-1/2}du=\pi/2$. For (3), write $\mathbf 1_{i\in S(x)}=a+w'_i$ with $a=s/n$; the vector $(w'_i)$ is a permutation of $(w_i)$. By Lemma~\ref{lem:deriv}, the part with $a$ contributes
+\[
+ a\int_0^1f(x)\frac{d}{du}T_uf(x)\,du=a\,f(x)\bigl(f(x)-\E f\bigr)=a,
+\]
+and the part with $w'$ is bounded as before by the integral in $\Gamma_n(s)$, whose integrand does not depend on the order of the weights.
+\end{proof}
+
+\begin{lemma}\label{lem:Gamma}
+If $s_n/n\to\alpha\in[0,1]$, then $\Gamma_n(s_n)/\sqrt n\to\sqrt{\pi/2}\,\sqrt{\alpha(1-\alpha)}$. Consequently $\gamma_n=\max_{0\le s\le n}\Gamma_n(s)$ satisfies $\gamma_n/\sqrt n\to\sqrt{\pi/8}=1/C$.
+\end{lemma}
+
+\begin{proof}
+Put $a=s_n/n$. The sum $Z_u=\sum_iw_i(\xi_i-u)$ has mean zero and variance $\sigma_n^2=na(1-a)(1-u^2)$, and $\E|Z_u|\le\sigma_n$; the integrand of $\Gamma_n(s_n)$ divided by $\sqrt n$ is therefore at most $\sqrt{a(1-a)}(1-u^2)^{-1/2}$, an integrable majorant. If $\alpha\in\{0,1\}$ this bound alone gives the limit $0$. If $\alpha\in(0,1)$, fix $u\in[0,1)$; then $\sigma_n\to\infty$ and the summands are independent, centered and bounded by $2$, so the Lindeberg condition holds and $Z_u/\sigma_n$ converges in law to a standard Gaussian. Bounded second moments give uniform integrability, so $\E|Z_u|/\sigma_n\to\sqrt{2/\pi}$, and the integrand divided by $\sqrt n$ converges to $\sqrt{2/\pi}\sqrt{\alpha(1-\alpha)}(1-u^2)^{-1/2}$. Dominated convergence gives the limit $\sqrt{2/\pi}\sqrt{\alpha(1-\alpha)}\cdot\pi/2$, since $a=s_n/n$ contributes $o(\sqrt n)$. For the maximum, apply this to maximizers $s_n$ along subsequences on which $s_n/n$ converges, and to $s_n=\lfloor n/2\rfloor$ for the lower bound; $\alpha(1-\alpha)\le1/4$.
+\end{proof}
+
+\begin{corollary}\label{cor:partition}
+For a partition $(A,B,W)$ of $\{-1,1\}^n$ write $|W|=\Pb[x\in W]$ and $|\nabla(A,B)|=2^{-n}\#\{\{x,y\}:x\in A,\ y\in B,\ x,y\text{ adjacent}\}$, and let $K_n$ be the least $K$ with $|\nabla(A,B)|+K|W|\ge1/2$ for all partitions with $|A|=1/2$. Then $K_n\le\gamma_n\le\sqrt n$ for every $n$, with equality $\gamma_n=\sqrt n$ only for $n=1$, and $\gamma_n=\max_sU_n(s)=(\sqrt{\pi/8}+o(1))\sqrt n$, with $U_n$ as in Section~\ref{sec:odd}. For odd $n$, $2^{n-1}/\binom n{(n+1)/2}\le K_n\le2^{n-1}/\binom n{(n+1)/2}+o(1)$, where the $o(1)$ comes from Lemma~\ref{lem:Umax} and is not effective. In particular $|\nabla(A,B)|+\sqrt n\,|W|\ge1/2$ whenever $|A|=1/2$; this is~\cite[Theorem~1.2]{DIRX26}, which confirmed~\cite[Conjecture~1.3]{KP20}.
+\end{corollary}
+
+\begin{proof}
+Let $f=1$ on $A$ and $f=-1$ on $B\cup W$; it is balanced. Every sensitive edge joins $A$ to $B\cup W$, and an edge $\{x,x^{(i)}\}$ with $i\in S(x)$ contributes $D_if(x)D_ig(x)$ to $J(x)$ and the same amount to $J(x^{(i)})$, because both factors change sign. Hence $\E[J\mathbf 1_{B\cup W}]=\E[J\mathbf 1_A]=1/2$. On $B$ we use $J\le s$, and $\E[s\mathbf 1_B]=|\nabla(A,B)|$ because the only sensitive edges at points of $B$ go to $A$; on $W$ we use $J\le\gamma_n$. Thus $1/2\le|\nabla(A,B)|+\gamma_n|W|$. By Lemma~\ref{lem:Jbounds}(2), $J\le\frac\pi2\sqrt n$, which already gives the inequality with $\sqrt n$ replaced by $\frac\pi2\sqrt n$. By Lemma~\ref{lem:GU}, $\gamma_n=\max_sU_n(s)$. For $n\ge22$, $\Gamma_n(s)\le s/n+\frac\pi2\sqrt{s(n-s)/n}\le1+\frac\pi4\sqrt n\le\sqrt n$; for $n\le21$ the exact values of $\max_sU_n(s)$ (\texttt{code/kp\_table.py}, output \texttt{data/kp\_table.tsv}) are below $\sqrt n$ except at $n=1$, where $\gamma_1=1$. For the lower bound, with $n$ odd, take $A=\{\sum_ix_i\ge1\}$, $W=\{\sum_ix_i=-1\}$ and $B$ the rest: there are no edges between $A$ and $B$ and $|W|=2^{-n}\binom n{(n+1)/2}$. For odd $n$, Lemmas~\ref{lem:U} and~\ref{lem:Umax} give $\gamma_n=1/b_n+o(1)=2^{n-1}/\binom n{(n+1)/2}+o(1)$. Lemma~\ref{lem:Gamma} and Stirling's formula give the asymptotics.
+\end{proof}
+
+\section{Two or more flipped bits}\label{sec:taylor}
+
+\begin{lemma}\label{lem:taylor}
+Let $f\colon\{-1,1\}^n\to\{-1,1\}$ and $n\eps\le1$. Then
+\[
+ \big|1-P_f-\E\,\ell(\eps s(x))\big|\le2r\eps^2\,\E[s(s-1)].
+\]
+In particular the left side vanishes for a signed coordinate.
+\end{lemma}
+
+\begin{proof}
+Let $\Delta_ih(x)=h(x^{(i)})-h(x)$; one player's channel is $T_\rho=\prod_i(I+\eps\Delta_i)=:Q_\eps$. For $0\le\tau\le\eps$ the operators $\prod_{l\ne i,j}(I+\tau\Delta_l)$ are averaging operators, hence contractions of $L^1$, and they commute with $\Delta_i\Delta_j$. Since $\frac{d^2}{d\tau^2}Q_\tau=2\sum_{i<j}\Delta_i\Delta_j\prod_{l\ne i,j}(I+\tau\Delta_l)$, Taylor's formula with integral remainder gives
+\[
+ Q_\eps f=f+\eps\sum_i\Delta_if+R,\qquad\E|R|\le\frac{\eps^2}2\cdot2\sum_{i<j}\E|\Delta_i\Delta_jf|.
+\]
+On each two-dimensional face in directions $i,j$, $|\Delta_i\Delta_jf|$ is constant. It vanishes if $f$ is constant or a signed coordinate on the face; if exactly one vertex of the face has the minority value it equals $2$ at all four vertices, while $i,j\in S$ at one vertex; on a checkerboard it equals $4$ and $i,j\in S$ at all four vertices. In every case the sum over the face of $|\Delta_i\Delta_jf|$ is at most $8$ times the number of its vertices with $i,j\in S$, so $\E|\Delta_i\Delta_jf|\le8\Pb[i,j\in S]$. Since $f(x)\sum_i\Delta_if(x)=-2s(x)$, we get $p=\frac12(1-fQ_\eps f)=\eps s-\frac12fR$ and
+\[
+ \E|p-\eps s|\le\frac{\eps^2}2\sum_{i<j}8\Pb[i,j\in S]=2\eps^2\E[s(s-1)].
+\]
+Both $p$ and $\eps s\le n\eps$ lie in $[0,1]$, where $|\ell'|\le r$, and~\eqref{eq:agree} finishes the proof.
+\end{proof}
+
+\section{Proof of the low-noise theorem}\label{sec:low}
+
+Write $t=r\eps$ and, for $0\le s\le n$,
+\[
+ H_s=\frac{\ell(\eps s)-2r\eps^2s(s-1)}{\ell(\eps)} .
+\]
+Then $H_0=0$, $H_1=1$, and by Lemma~\ref{lem:taylor} and~\eqref{eq:agree}, if $n\eps\le1$,
+\begin{equation}\label{eq:lossH}
+ 1-P_f\ge\ell(\eps)\,\E H_{s(x)},\qquad 1-P_{x_1}=\ell(\eps)=\ell(\eps)\,\E J .
+\end{equation}
+
+\begin{lemma}\label{lem:H}
+Let $n_j\to\infty$, $r_j/n_j\to\infty$, $\eps_j>0$ with $t_j\sqrt{n_j}\to c\in[0,\infty)$, where $t_j=r_j\eps_j$, and let $s_j\in\{1,\dots,n_j\}$; write $H_j$ for $H_{s_j}$ at $(n_j,r_j,\eps_j)$. Then $H_j=(1+o(1))\,\ell(\eps_js_j)/\ell(\eps_j)$ uniformly in $s_j\ge1$, and:
+\begin{enumerate}
+\item if $s_j=s$ is constant, $H_j\to s$;
+\item if $s_j\to\infty$ and $s_j/n_j\to0$, then $H_j/\sqrt{s_j}\to\infty$;
+\item if $s_j/n_j\to\alpha\in(0,1]$, then $H_j/\sqrt{n_j}\to1/c$, interpreted as $+\infty$ when $c=0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We drop the index $j$. We have $n\eps=t\sqrt n\cdot\sqrt n/r\to0$ and $t\to0$, so $\ell(\eps)=t(1+o(1))$. For $z=\eps s\le n\eps$, $1-(1-z)^r$ lies between $1-e^{-rz}=1-e^{-ts}\ge(1-e^{-1})\min(ts,1)$ and $\min(ts,1)$, and $z^r\le(n\eps)^{r-1}\min(ts,1)$; so $\ell(\eps s)$ lies between $(1-e^{-1}-o(1))\min(ts,1)$ and $\min(ts,1)$. The subtracted term satisfies $2r\eps^2s(s-1)/\ell(\eps s)=O(\eps s)=O(n\eps)$ if $ts\le1$ and $O(r\eps^2n^2)=O((t\sqrt n)^2n/r)$ if $ts>1$, both $o(1)$. This proves the first claim. In case (1), $ts\to0$, so $\ell(\eps s)/\ell(\eps)\to s$. In case (2), $H\ge(1-e^{-1}-o(1))\min(s,1/t)$, and $\min(\sqrt s,1/(t\sqrt s))\to\infty$ because $t\sqrt s=t\sqrt n\sqrt{s/n}\to0$. In case (3) with $c>0$, $ts\to\infty$ and $(\eps s)^r\to0$, so $\ell(\eps s)\to1$ and $H/\sqrt n\to\lim1/(t\sqrt n)=1/c$; with $c=0$, $H/\sqrt n\ge(1-e^{-1}-o(1))\min(s/\sqrt n,1/(t\sqrt n))\to\infty$.
+\end{proof}
+
+\begin{lemma}\label{lem:sens1}
+A nonconstant $f\colon\{-1,1\}^n\to\{-1,1\}$ with $s(x)\le1$ for all $x$ is a signed coordinate.
+\end{lemma}
+
+\begin{proof}
+Let $i\in S(x)$. For $j\ne i$, $j\notin S(x)$ and $j\notin S(x^{(i)})$, so $f(x^{(j)})=f(x)$, $f(x^{(ij)})=f(x^{(i)})$, and $i\in S(x^{(j)})$. Moving along directions other than $i$ we reach every vertex with $i$ sensitive and no other direction sensitive, so $f$ depends only on $x_i$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:low}]
+(1) We claim that for all large $n$, every $\eps$ with $0<r\eps\sqrt n\le C-\eta$, every balanced $f$ and every $x$ with $s(x)\ge2$ satisfy $H_{s(x)}>J(x)$. Otherwise there are $n_j\to\infty$, $\eps_j$, $f_j$, $x_j$ violating it; pass to a subsequence on which $t_j\sqrt{n_j}\to c\in[0,C-\eta]$ and $s_j=s(x_j)$ falls into one of the cases of Lemma~\ref{lem:H}. In case (1), $H_j\to s>s-\frac12\lfloor s/2\rfloor\ge J(x_j)$ (Lemma~\ref{lem:Jbounds}(1)); in case (2), $H_j/\sqrt{s_j}\to\infty$ while $J(x_j)\le\frac\pi2\sqrt{s_j}$; in case (3), $\liminf H_j/\sqrt{n_j}\ge1/(C-\eta)>1/C\ge\limsup J(x_j)/\sqrt{n_j}$ by Lemmas~\ref{lem:Jbounds}(3) and~\ref{lem:Gamma}. Each case contradicts $H_j\le J(x_j)$. Since $H_0=0=J$ where $s=0$ and $H_1=1\ge J$ where $s=1$, \eqref{eq:lossH} and Lemma~\ref{lem:EJ} give $1-P_f\ge\ell(\eps)\E H_s\ge\ell(\eps)\E J=1-P_{x_1}$, with strict inequality unless $s\le1$ everywhere. A balanced function is nonconstant, so by Lemma~\ref{lem:sens1} strict inequality holds unless $f$ is a signed coordinate.
+
+(2) Put $d_c=\min(1,C/c)$ and fix $0<\delta<d_c$. The same subsequence argument shows that for all large $n$, $H_{s(x)}\ge(d_c-\delta)\max(J(x),0)$ for all balanced $f$ and all $x$: at $s=0$ both sides vanish; at $s=1$, $H_1=1\ge J$; for $s\ge1$, $H_s>0$ eventually by the first claim of Lemma~\ref{lem:H}; in cases (1) and (2) the ratio $H/J$ is eventually at least $1$; in case (3), $H/\sqrt n\to1/c$ and $\limsup J/\sqrt n\le1/C$, while $(d_c-\delta)/C<1/c$. Taking expectations and using $\E\max(J,0)\ge\E J=1$,
+\[
+ 1-P_f\ge\ell(\eps)(d_c-\delta)\quad\text{for all balanced }f,\ n\text{ large}.
+\]
+As $\sqrt n\,\ell(\eps)\to c$ and $\delta$ is arbitrary, $\liminf\sqrt n\min_f(1-P_f)\ge cd_c=\min(c,C)$. For the upper bound, $\sqrt n(1-P_{x_1})=\sqrt n\,\ell(\eps)\to c$. The full majority has $s=m$ on a set of measure $b_n$ and $s=0$ elsewhere, so by Lemma~\ref{lem:taylor}
+\[
+ 1-P_{\Maj_n}\le b_n\ell(m\eps)+2r\eps^2b_nm(m-1)\le b_n+O\Big(\frac{t^2}{r}\cdot\frac{n^2}{\sqrt n}\Big)=b_n+O\Big(\frac{\sqrt n}{r}\Big),
+\]
+and $\sqrt n$ times this tends to $C$. Both witnesses are odd. If $c>C$ the two limits are strictly ordered, so $\Maj_n$ beats $x_1$ for large $n$.
+
+(3) By (1), $r\sqrt n\,\eps_*^{\rm bal}\ge C-\eta$ for large $n$, and $\eps_*\ge\eps_*^{\rm bal}$. At $\eps=(C+\eta)/(r\sqrt n)$, (2) shows that $\Maj_n$ beats $x_1$ for large $n$, so $r\sqrt n\,\eps_*\le C+\eta$.
+\end{proof}
+
+\section{The shape of near-optimal functions}\label{sec:shape}
+
+Fix $c>0$, let $d_c=\min(1,C/c)$ and let $f_n$ be as in the theorem. By~\eqref{eq:lossH}, $\limsup\E H_s\le\lim(1-P_{f_n})/\ell(\eps)=d_c$, and by the proof of Theorem~\ref{thm:low}(2), $\liminf\E H_s\ge d_c$; so $\E H_s\to d_c$. For $0<\delta<1/2$ put $B_\delta=\{x:|s(x)/n-1/2|<\delta\}$.
+
+The proof of Theorem~\ref{thm:low}(2) gives $J\le(1/d_c+o(1))H_s$ uniformly on $\{s\ge1\}$. We call a set $G$ of sensitivity values a gap region if $J\le(1/d_c-\gamma)H_s$ on $\{s\in G\}$ for some fixed $\gamma>0$ and all large $n$. By the subsequence argument, using in case (3) of Lemma~\ref{lem:H} the bound $\limsup J/\sqrt n\le\sqrt{\pi/2}\sqrt{\alpha(1-\alpha)}$ from Lemmas~\ref{lem:Jbounds}(3) and~\ref{lem:Gamma}, which is strictly below $1/C$ unless $\alpha=1/2$:
+\begin{itemize}
+\item if $c<C$, then $\{s\ge2\}$ is a gap region (here $1/d_c=1$, and in case (3) the limit of $J/H_s$ is at most $c/C<1$);
+\item if $c>C$, then $\{s\ge1\}\setminus\{s:|s/n-1/2|<\delta\}$ is a gap region (at $s=1$, $J/H_1\le1<c/C$);
+\item if $c=C$, then $\{s\ge2\}\setminus\{s:|s/n-1/2|<\delta\}$ is a gap region.
+\end{itemize}
+For any gap region $G$,
+\[
+ 1=\E J\le\Big(\frac1{d_c}+o(1)\Big)\E H_s-\gamma\,\E[H_s\mathbf 1_{s\in G}],
+\]
+and since $\E H_s\to d_c$ we get $\E[H_s\mathbf 1_{s\in G}]\to0$. If $c\le C$, then also
+\begin{equation}\label{eq:singleton}
+ \E\big[\mathbf 1_{s=1}(1-J)\big]\to0,
+\end{equation}
+because $J\le1=H_1$ on $\{s=1\}$ and $J\le(1+o(1))H_s$ elsewhere, so $\E[J\mathbf 1_{s=1}]\ge1-(1+o(1))(\E H_s-\Pb[s=1])=\Pb[s=1]-o(1)$.
+
+\emph{Singletons.} Suppose $c\le C$ and $\Pb[s=1]\ge\kappa>0$ along a subsequence. Let $M=\max_i|\widehat f(\{i\})|$ and, on $\{s=1\}$, let $i(x)$ be the sensitive coordinate. For $0<u\le1/2$, Parseval gives
+\[
+ \sum_i\E\Big(\frac{D_iT_uf}u-\widehat f(\{i\})x_i\Big)^2=\sum_{|A|\ge2}|A|u^{2|A|-2}\widehat f(A)^2\le2u^2,
+\]
+since $ku^{2k-4}\le2$ for $k\ge2$ and $u\le1/2$. Hence $\E[\mathbf 1_{s=1}f\,D_{i(x)}T_uf/u]\le M\Pb[s=1]+\sqrt2\,u$. By Lemma~\ref{lem:deriv} the integrand $fD_iT_uf/u$ is at most $1$ pointwise, and $J=\int_0^1fD_{i(x)}T_uf/u\,du$ on $\{s=1\}$, so for $0<b\le1/2$
+\[
+ \E[\mathbf 1_{s=1}(1-J)]\ge\int_0^b\bigl((1-M)\Pb[s=1]-\sqrt2\,u\bigr)\,du=b(1-M)\Pb[s=1]-\frac{b^2}{\sqrt2}.
+\]
+By~\eqref{eq:singleton}, $\limsup(1-M)\kappa\le b/\sqrt2$ for every $b$, so $M\to1$ and the distance $(1-M)/2$ from $f_n$ to the nearest signed coordinate tends to $0$. If $c<C$, the gap region $\{s\ge2\}$ gives $\E[H_s\mathbf 1_{s\ge2}]\to0$; as $H_s\ge1$ on $\{s\ge2\}$ for large $n$ (Lemma~\ref{lem:H}), $\Pb[s\ge2]\to0$, and $\E H_s\to1$ forces $\Pb[s=1]\to1$. This proves part~(1).
+
+\emph{Majority.} Suppose $c>C$, or $c=C$ along a subsequence with $\Pb[s=1]\to0$. Then the gap region gives $\E[H_s\mathbf 1_{B_\delta}]\to d_c=C/c$ (at $c=C$ the contribution of $\{s=1\}$ tends to $0$). Uniformly on $B_\delta$, $H_s/\sqrt n\to1/c$ by Lemma~\ref{lem:H}(3), so $\sqrt n\,\Pb[B_\delta]\to C$ and
+\[
+ \liminf\frac{\E s}{\sqrt n}\ge\Big(\frac12-\delta\Big)\liminf\sqrt n\,\Pb[B_\delta]=\Big(\frac12-\delta\Big)C .
+\]
+Now let $\tilde f(x)=f_n(\sigma\odot x)$ be nondecreasing; it has the same sensitivity profile and agreement. With $Z=n^{-1/2}\sum_ix_i$ we have $\E s/\sqrt n=\E[\tilde fZ]\le\E|Z|\to\sqrt{2/\pi}=C/2$, so letting $\delta\downarrow0$, $\E[\tilde fZ]-\E|Z|\to0$, that is $\E[|Z|\mathbf 1_{\tilde f\ne\sgn Z}]\to0$. For $a>0$, $\Pb[\tilde f\ne\sgn Z]\le\Pb[|Z|\le a]+\E[|Z|\mathbf 1_{\tilde f\ne\sgn Z}]/a$; the central limit theorem and $a\downarrow0$ give $\dist(\tilde f,\Maj_n)\to0$. At $c=C$, every subsequence has a further subsequence on which $\Pb[s=1]$ is bounded below or tends to $0$, and the two arguments give part~(2).
+
+For part~(3), an exact maximizer over odd or over balanced functions has $1-P_f\le1-P_g$ for $g\in\{x_1,\Maj_n\}$, so it attains the optimal leading term by Theorem~\ref{thm:low}(2). By~\cite[Proposition~3.4]{MO05}, in either class every maximizer of $f\mapsto P_f$ (with $r\ge2$) is $S$-monotone for some $S$, i.e.\ nondecreasing after changing the signs of the inputs in $S$. \qed
+
+\section{An exact local bound and the second term}\label{sec:odd}
+
+\begin{lemma}\label{lem:perm}
+Let $f$ be odd, $x\in\{-1,1\}^n$ and $i\in[n]$. Let $B$ be the set of coordinates preceding $i$ in a uniformly random ordering of $[n]$. Then
+\[
+ D_ig(x)=\tfrac12\,\E_B\big[f(x^B)-f(x^{B\cup\{i\}})\big].
+\]
+\end{lemma}
+
+\begin{proof}
+For odd $f$ only odd $|A|$ occur, so $u\mapsto D_iT_uf(x)/u$ is an even polynomial and $D_ig(x)=\frac12\int_{-1}^1D_iT_uf(x)\,du/u$. By Lemma~\ref{lem:deriv}, $D_iT_uf(x)/u=\frac12\E[f(x\odot\xi^{i+})-f(x\odot\xi^{i-})]$, in which each coordinate $j\ne i$ is flipped independently with probability $p=(1-u)/2$. Substituting $u=1-2p$,
+\[
+ D_ig(x)=\frac12\int_0^1\sum_{B\subseteq[n]\setminus\{i\}}p^{|B|}(1-p)^{n-1-|B|}\big[f(x^B)-f(x^{B\cup\{i\}})\big]\,dp,
+\]
+and $\int_0^1p^k(1-p)^{n-1-k}dp=1/(n\binom{n-1}k)$ is the probability that exactly the set $B$, $|B|=k$, precedes $i$.
+\end{proof}
+
+For $1\le k\le n-1$ and $0\le s\le n$ let $Z$ be hypergeometric (population $n$, $s$ marked, $k$ draws), let $q=\lfloor ks/n\rfloor$ and define
+\[
+ B_{n,k}(s)=\frac{\E|ks-nZ|}{2k(n-k)}=\frac{(s-q)(k-q)\Pb[Z=q]}{k(n-k)},\qquad U_n(s)=\frac sn+\sum_{k=1}^{n-1}B_{n,k}(s).
+\]
+The second expression for $B_{n,k}$ follows from $\E(ks-nZ)=0$ and the identity $(ks-nh)\Pb[Z=h]=T(h)-T(h-1)$ with $T(h)=(s-h)(k-h)\Pb[Z=h]$, which holds because $(ks-nh)=(s-h)(k-h)-h(n-s-k+h)$ and $h(n-s-k+h)\Pb[Z=h]=(s-h+1)(k-h+1)\Pb[Z=h-1]$; summing over $h\le q$ gives $\E(ks-nZ)_+=T(q)$. Also $B_{n,n-k}(s)=B_{n,k}(s)$, by passing to the complementary set of draws.
+
+\begin{lemma}\label{lem:GU}
+For $0\le s\le n$, $\Gamma_n(s)=U_n(s)$. Consequently $J(x)\le U_n(s(x))$ for every balanced $f$ and every $x$.
+\end{lemma}
+
+\begin{proof}
+Let $a$ and $w_i$ be as in the definition of $\Gamma_n$. Since $\sum_iw_i=s(1-a)-(n-s)a=0$, we have $\sum_iw_i(\xi_i-u)=\sum_iw_i\xi_i$. The law of $\xi$ at $-u$ is the law of $-\xi$ at $u$, so $\E|\sum_iw_i\xi_i|$ is an even function of $u$, as is $1-u^2$; hence
+\[
+ \Gamma_n(s)-a=\frac12\int_{-1}^1\frac{\E\big|\sum_iw_i\xi_i\big|}{1-u^2}\,du .
+\]
+Substitute $u=1-2p$, so that $\Pb[\xi_i=-1]=p$, $du=-2\,dp$ and $1-u^2=4p(1-p)$. Let $F=\{i:\xi_i=-1\}$, $k=|F|$ and $h=|F\cap[s]|$. Then $\sum_iw_i\xi_i=\sum_iw_i-2\sum_{i\in F}w_i=-2(h-ak)$, and
+\[
+ \Gamma_n(s)-a=\frac12\int_0^1\frac{\E|h-ak|}{p(1-p)}\,dp=\frac12\int_0^1\sum_{k=0}^n\binom nkp^{k-1}(1-p)^{n-k-1}\,\E\big[|h-ak|\,\big|\,|F|=k\big]\,dp .
+\]
+Given $|F|=k$, the set $F$ is a uniform $k$-subset of $[n]$, so $h$ has the law of $Z$. The terms $k=0$ and $k=n$ vanish because $h-ak=0$ there ($h=0$ and $h=s=an$, respectively), so the divergent Beta integrals $\int_0^1p^{-1}(1-p)^{n-1}dp$ and $\int_0^1p^{n-1}(1-p)^{-1}dp$ do not occur. The remaining terms are nonnegative, so by Tonelli's theorem we may integrate them one at a time, and for $1\le k\le n-1$,
+\[
+ \binom nk\int_0^1p^{k-1}(1-p)^{n-k-1}\,dp=\binom nk\frac{(k-1)!\,(n-k-1)!}{(n-1)!}=\frac n{k(n-k)},
+\]
+so $\Gamma_n(s)-s/n=\sum_{k=1}^{n-1}\frac{n\,\E|Z-ks/n|}{2k(n-k)}=\sum_{k=1}^{n-1}B_{n,k}(s)$, which is $U_n(s)-s/n$. The second statement follows from Lemma~\ref{lem:Jbounds}(3).
+\end{proof}
+
+\begin{lemma}\label{lem:U}
+$U_n(0)=0$, $U_n(1)=1$, and for odd $n$, $U_n(m)=1/b_n$.
+\end{lemma}
+
+\begin{proof}
+By Lemmas~\ref{lem:Jbounds}(3) and~\ref{lem:GU}, $J\le U_n(s(x))$ for every balanced $f$; to evaluate $U_n(m)$ we use an exact expansion of $J$ for odd $f$. Let $f$ be odd. Sum Lemma~\ref{lem:perm} over $i\in S(x)$ and collect the coefficient of $f(x)f(x^B)$ in $J(x)$, for $|B|=k$ and $|B\cap S(x)|=h$: it is $\frac12\big[(s-h)/(n\binom{n-1}k)-h/(n\binom{n-1}{k-1})\big]=(ks-nh)/(2k(n-k)\binom nk)$ for $1\le k\le n-1$. The terms $B=\emptyset$ and $B=[n]$ contribute $s/(2n)$ each, the latter because $f(-x)=-f(x)$. For $s=1$, $\E|k-nZ|=2k(n-k)/n$ gives $U_n(1)=1/n+(n-1)/n$. For $U_n(m)$, consider $f=\Maj_n$ at a point $x$ with $m$ coordinates equal to $+1$; then $S(x)$ is the set of these coordinates and $f(x^B)=\sgn(1+2k-4h)$. Since $km/n=k/2+k/(2n)$ and both $k/(2n)$ and $1/4$ lie in $(0,1/2)$, the integer $h$ satisfies $h<km/n$ if and only if $h<k/2+1/4$; so every coefficient has the sign of $f(x)f(x^B)$ and $J(x)=U_n(m)$. By symmetry the same holds where $m$ coordinates equal $-1$, and $J=0$ elsewhere, so $1=\E J=b_nU_n(m)$.
+\end{proof}
+
+\begin{lemma}\label{lem:Umax}
+As $n\to\infty$ through odd integers, $\max_{0\le s\le n}U_n(s)=U_n(m)+o(1)=1/b_n+o(1)$.
+\end{lemma}
+
+\begin{proof}
+We first show that, uniformly for $a=s/n\in[1/8,7/8]$ and $1\le k\le n/2$,
+\begin{equation}\label{eq:Bk}
+ B_{n,k}(s)=\sqrt{\frac{a(1-a)}{2\pi}}\sqrt{\frac n{k(n-k)}}+O(k^{-3/2}).
+\end{equation}
+For $k$ below a fixed $k_0$ both sides are bounded ($B_{n,k}(s)\le sk/(k(n-k))\le2$), so it suffices to take $k$ large. Write $q=ka-\theta$ with $0\le\theta<1$ and $\Pb[Z=q]=\binom kq\binom{n-k}{s-q}/\binom ns$. The proportions $q/k$, $(s-q)/(n-k)=a+\theta/(n-k)$ and $a$ lie in $[1/16,15/16]$, so Stirling's formula applies to all three binomial coefficients with relative error $1+O(1/k)$. With $H(z)=-z\log z-(1-z)\log(1-z)$, the exponent $kH(q/k)+(n-k)H((s-q)/(n-k))-nH(a)$ equals $-\theta H'(a)+\theta H'(a)+O(1/k)=O(1/k)$, and the square-root factors give $\Pb[Z=q]=\sqrt{n/(2\pi a(1-a)k(n-k))}\,(1+O(1/k))$. Also $(s-q)(k-q)/(k(n-k))=a(1-a)+O(1/k)$, and $\sqrt{n/(k(n-k))}\le\sqrt{2/k}$, which gives~\eqref{eq:Bk}.
+
+Next, $\phi(y)=\sqrt{n/(y(n-y))}$ is decreasing on $(0,n/2]$ and $\int_0^{n/2}\phi=\frac\pi2\sqrt n$, so $\sum_{k=1}^{(n-1)/2}\phi(k)=\frac\pi2\sqrt n+O(1)$. With $B_{n,n-k}=B_{n,k}$ and~\eqref{eq:Bk},
+\[
+ U_n(s)=\sqrt{\pi/2}\,\sqrt{a(1-a)}\,\sqrt n+O(1)\qquad\text{uniformly for }a\in[1/8,7/8].
+\]
+For other $s$ we use $\E|ks-nZ|\le n\sqrt{\Var Z}$ with $\Var Z=k(n-k)s(n-s)/(n^2(n-1))$, and $\sum_{k=1}^{n-1}(k(n-k))^{-1/2}\le\pi$ (convexity of $y\mapsto(y(n-y))^{-1/2}$), to get $U_n(s)\le1+\frac\pi2\sqrt{s(n-s)/(n-1)}$; for $a\notin[1/8,7/8]$ this is at most $(\frac\pi2\sqrt{7/64}+o(1))\sqrt n<0.53\sqrt n$. Since $U_n(m)=1/b_n=(1/C+o(1))\sqrt n$ and $1/C>0.62$, every maximizer $s^*$ of $U_n$ has $a^*=s^*/n\in[1/8,7/8]$ for large $n$, and then $a^*\to1/2$.
+
+Finally
+\[
+ U_n(s^*)-U_n(m)=\frac{s^*-m}n+2\sum_{k=1}^{(n-1)/2}\big[B_{n,k}(s^*)-B_{n,k}(m)\big].
+\]
+Write each bracket as the difference of the leading terms in~\eqref{eq:Bk} plus the difference $E_k$ of the remainders. The leading difference is $\le0$, because $m/n$ maximizes $a(1-a)$ over the grid $\{s/n\}$ (the maximum is attained at $s=m$ and $s=m-1$). Each $|E_k|$ is at most a constant times $k^{-3/2}$, and for fixed $k$, $E_k\to0$: as $n\to\infty$ with $s/n\to1/2$ the hypergeometric law tends to $\mathrm{Bin}(k,1/2)$, so $B_{n,k}(s^*)$ and $B_{n,k}(m)$ have the same limit $\E|k/2-\mathrm{Bin}(k,1/2)|/(2k)$, and so do the two leading terms. Dominated convergence gives $\sum_k|E_k|\to0$, and $(s^*-m)/n\to0$.
+\end{proof}
+
+\begin{lemma}\label{lem:mono}
+For $s\ge2$, $H_s$ is a decreasing function of $\eps$ on $0<n\eps<1$.
+\end{lemma}
+
+\begin{proof}
+Let $F(z)=1-(1-z)^r$ and $A(z)=zF'(z)/F(z)=r/\sum_{j=0}^{r-1}(1-z)^{-j}$, which decreases from $1$ on $(0,1)$. Put $w=z^r/F(z)\in(0,1)$; its logarithmic derivative in $\log z$ is $r-A>0$, so $w$ increases. The elasticity of $\ell=F(1-w)$ is $E(z)=A-(r-A)w/(1-w)$, which is decreasing and at most $1$. Hence $\frac{d}{d\log\eps}\log\frac{\ell(\eps s)}{\ell(\eps)}=E(\eps s)-E(\eps)\le0$ for $s>1$, and $\eps^2/\ell(\eps)$ has elasticity $2-E(\eps)\ge1$, so it increases. Both terms of $H_s$ therefore decrease.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:second}]
+Fix $\delta>0$, put $t_\pm=C/\sqrt n+(C^2/2\pm\delta)/n$ and $\eps_\pm=t_\pm/r$. Uniformly for small $t>0$, $1-(1-t/r)^r=t-(1-1/r)t^2/2+O(t^3)$, and $(t/r)^r=o(1/n)$, so $\ell(\eps_\pm)=C/\sqrt n\pm\delta/n+o(1/n)$.
+
+Lower bound. We show that for large $n$ and all $0<\eps\le\eps_-$ the signed coordinates are the only balanced maximizers. By Lemma~\ref{lem:mono} and~\eqref{eq:lossH} it suffices to prove $H_s>J$ at $\eps=\eps_-$ for every balanced $f$ and every $x$ with $s(x)\ge2$; then the argument of Theorem~\ref{thm:low}(1) applies at every smaller $\eps$. Along subsequences with $s$ fixed or $s\to\infty$, $s/n\to0$, this follows as in Theorem~\ref{thm:low}(1). If $s/n\to\alpha>0$, then $(1-\eps_-s)^r\le e^{-t_-s}$ is exponentially small in $\sqrt n$, and the subtracted term in $H_s$ is $O(r\eps_-^2n^2)/\ell(\eps_-)=O(n^{3/2}/r)=o(1)$; hence
+\[
+ H_s=\frac1{\ell(\eps_-)}+o(1)=\frac{\sqrt n}C+\frac\delta{C^2}+o(1),
+\]
+while by Lemmas~\ref{lem:GU}, \ref{lem:U} and~\ref{lem:Umax}, $J\le\max_sU_n(s)=1/b_n+o(1)=\sqrt n/C+o(1)$. So $r\eps_*\ge r\eps_*^{\rm bal}\ge t_-$ for large $n$.
+
+Upper bound. At $\eps_+$, Lemma~\ref{lem:taylor} gives $1-P_{\Maj_n}\le b_n\ell(m\eps_+)+2r\eps_+^2b_nm(m-1)\le b_n+O(\sqrt n/r)=C/\sqrt n+o(1/n)$, which is smaller than $\ell(\eps_+)=1-P_{x_1}$ for large $n$. As $\Maj_n$ is odd, $r\eps_*^{\rm bal}\le r\eps_*\le t_+$. As $\delta$ is arbitrary and $C^2/2=4/\pi$, the theorem follows.
+\end{proof}
+
+\begin{remark}[Finite brackets]\label{rem:brackets}
+By Lemma~\ref{lem:GU} the brackets below also enclose $r\sqrt n\,\eps_*^{\rm bal}$: the lower ends hold for all balanced functions, and the upper ends come from $\Maj_n$ and $\eps_*^{\rm bal}\le\eps_*$. The program \texttt{code/low\_noise\_capacity.py} computes $U_n(s)$ in exact rational arithmetic (and checks it, for $n\le15$, against the direct sum of the permutation coefficients over the cube, together with $U_n(m)=1/b_n$), and certifies with Arb ball arithmetic that $H_s>U_n(s)$ for all $2\le s\le n$ at a given $\eps$; by Lemmas~\ref{lem:Jbounds}(3), \ref{lem:GU}, \ref{lem:mono} and~\ref{lem:sens1}, this proves that signed coordinates are the only balanced maximizers at all smaller $\eps$. It also certifies, from the upper bound in Lemma~\ref{lem:taylor}, a point at which $\Maj_n$ beats $x_1$. With $r=10^5n^2$ the resulting enclosures of $r\sqrt n\,\eps_*$ are (output \texttt{data/low\_noise\_capacity.tsv}, converted by \texttt{code/brackets.py} into \texttt{data/brackets.tsv}, rounded outward):
+\begin{center}
+\begin{tabular}{rrcc}
+$n$ & $r$ & $r\sqrt n\,\eps_*\in$ & $n(r\eps_*-C/\sqrt n)\in$\\
+\hline
+3 & 900000 & $[1.90280,1.90291]$ & $[0.5318,0.5320]$\\
+7 & 4900000 & $[1.92621,1.92625]$ & $[0.8742,0.8744]$\\
+15 & 22500000 & $[1.86609,1.88085]$ & $[1.0469,1.1042]$\\
+31 & 96100000 & $[1.79365,1.81658]$ & $[1.1017,1.2295]$\\
+63 & 396900000 & $[1.73890,1.75655]$ & $[1.1361,1.2762]$\\
+127 & 1612900000 & $[1.69704,1.70971]$ & $[1.1413,1.2840]$\\
+255 & 6502500000 & $[1.66765,1.67606]$ & $[1.1478,1.2821]$
+\end{tabular}
+\end{center}
+The value predicted by Theorem~\ref{thm:second} for the last column is $4/\pi=1.2732\ldots$. The upper ends lie close to the crossing of $\Maj_n$ with $x_1$; the lower ends, which come from the bound $J\le U_n(s)$, stay about $0.125$ below $4/\pi$ at $n=255$, in line with the slow convergence in Remark~\ref{rem:umax}. The program \texttt{code/low\_noise\_replay.py} (output \texttt{data/low\_noise\_replay.tsv}) independently checks $\E J=1$, Lemma~\ref{lem:Jbounds}(1) and both forms of Lemma~\ref{lem:taylor} in integer arithmetic on all balanced functions of $2,3,4$ variables and on $194$ functions of $5$ and $7$ variables, and recomputes the majority witnesses by summing Hamming shells of up to four flips with an explicit bound for the rest.
+\end{remark}
+
+\begin{remark}[The error term]\label{rem:umax}
+The program \texttt{code/umax.py} (output \texttt{data/umax.tsv}, double precision) gives
+\begin{center}
+\begin{tabular}{rrrrrr}
+$n$ & 255 & 1023 & 2047 & 8191 & 65535\\
+\hline
+$\arg\max_sU_n(s)-m$ & 9 & 22 & 34 & 85 & 340\\
+$\max_sU_n(s)-U_n(m)$ & 0.0480 & 0.0426 & 0.0394 & 0.0328 & 0.0242
+\end{tabular}
+\end{center}
+(for $n=65535$ the search is restricted to $|s-m|\le4\sqrt n$). Over this range the excess decays slowly (between consecutive columns it behaves like $n^{-\kappa}$ with $\kappa$ between $0.08$ and $0.15$), and the distance of the maximizer from $m$ grows roughly like $n^{0.65}$, faster than $\sqrt n$ but still $o(n)$. Through Lemma~\ref{lem:Umax} this excess enters the lower bound in Theorem~\ref{thm:second} at order $1/n$, which is why the $o(1/n)$ there is not effective and why the second-order term is not visible at accessible $n$.
+\end{remark}
+
+\section{Player counts growing as a power of the dimension}\label{sec:power}
+
+Throughout, $n\eps=(r\eps\sqrt n)\sqrt n/r=O(n^{1/2-a})\to0$.
+
+\emph{Layers.} Let $k$ be odd and consider a source on which $\Maj_k=1$ with $v=(k-1)/2+l$ of the first $k$ coordinates equal to $+1$, $1\le l\le(k+1)/2$. Let $p_l$ be the probability that one player's output is $-1$. Reversal needs at least $l$ flips among the $k$ coordinates, and flipping exactly $l$ of the $+1$ coordinates suffices, so
+\[
+ \binom vl\eps^l(1-\eps)^{k-l}\le p_l\le\binom vl\eps^l(1-\eps)^{k-l}+\binom k{l+1}\eps^{l+1},\qquad p_l\le\frac{(k\eps)^l}{l!}.
+\]
+The layer with $v$ coordinates equal to $+1$ among the first $k$, together with its negative, has measure $2^{1-k}\binom kv$, which is $(C+o(1))/\sqrt k$ for fixed $l$ as $k\to\infty$ and at most a constant times $k^{-1/2}$ for all $l$. Conditionally on the layer, the disagreement is $\ell(p_l)\le\min(rp_l,1)$.
+
+\emph{Macroscopic sizes.} Let $k/n\to\theta\in(0,1]$. For fixed $l$, $p_l\sim(k\eps/2)^l/l!$ and
+\[
+ rp_l\sim\frac{(c\theta)^l}{2^ll!\,\lambda^{l-1}}\,n^{a-l(a-1/2)} .
+\]
+Since $p_l\to0$, $\ell(p_l)=1-e^{-rp_l(1+o(1))}+o(1)$, whose limit is $1$ if $l<h$, $0$ if $l>h$, and $1-\exp(-b\theta^j)$ if $l=h=j$, with $b=c^j/(2^jj!\lambda^{j-1})$. Fix an integer $L>h$; the layers $l\ge L$ contribute to $\sqrt nD_k$ at most a constant times $\sqrt{n/k}\,r(k\eps)^Le^{k\eps}=O(n^{a-L(a-1/2)})\to0$. Hence $\sqrt nD_k\to(C/\sqrt\theta)F(\theta)$ with $F=\lfloor h\rfloor$ if $h\notin\mathbb Z$ and $F(\theta)=j-\exp(-b\theta^j)$ if $h=j$. Both limits decrease strictly in $\theta$: for the second, the derivative of $\theta^{-1/2}(j-e^{-u})$, $u=b\theta^j$, has the sign of $(1+2ju)e^{-u}-j$, and $\max_{u\ge0}(1+2ju)e^{-u}=2je^{-1+1/(2j)}<j$ for $j\ge2$ because $e^{3/4}>2$. So among macroscopic sizes the limit is smallest at $\theta=1$, where it equals $M(c)$.
+
+\emph{Intermediate sizes.} Let $k\to\infty$ with $k/n\to0$. On the two middle layers, $p_1\ge\frac{k+1}2\eps(1-\eps)^{k-1}$ and $p_1\le k\eps\to0$, so $\ell(p_1)\ge(1-e^{-1}-o(1))\min(rp_1,1)$ and
+\[
+ \sqrt nD_k\ge(1-e^{-1}-o(1))\,\frac{C\sqrt n}{\sqrt k}\min\Big(\frac{ck}{2\sqrt n},1\Big)\to\infty .
+\]
+
+\emph{Fixed sizes.} For fixed odd $k$, Lemma~\ref{lem:taylor} applied to $\Maj_k$ as a function of $k$ variables gives $\sqrt nD_k\to cI_k$, where $I_k=k2^{1-k}\binom{k-1}{(k-1)/2}$ is the total influence of $\Maj_k$: indeed $\sqrt n\,\ell(\eps s)\to cs$ for fixed $s$, and the error term is $O(\sqrt n\,r\eps^2)=o(1)$. Since $I_1=1$ and $I_{k+2}/I_k=(k+2)/(k+1)>1$, the minimum over fixed sizes is $c$, attained only at $k=1$.
+
+\emph{Conclusion of part~(1).} Every sequence of sizes has a subsequence in one of the three regimes, so $\liminf\sqrt n\min_kD_k\ge\min(c,M(c))$, and $k=1$, $k=n$ give the matching upper bound. If $c<M(c)$, an optimal size different from $1$ along a subsequence would have limit at least $\min(cI_3,M(c))>c$ or $+\infty$; if $c>M(c)$, an optimal size with $k/n\not\to1$ would have, along a subsequence, limit at least $c$, $+\infty$, or $(C/\sqrt\theta)F(\theta)>M(c)$ with $\theta<1$. Finally, when $h=j$ is an integer, $M(c)/c$ is strictly decreasing from $+\infty$ to $0$ (its derivative has the sign of $(1+ju)e^{-u}-j<0$, $u=b$), so $c=M(c)$ has exactly one solution.
+
+\emph{Part~(2).} Let $r/\sqrt n\to\infty$, so still $n\eps\to0$ and $t=r\eps\to0$. At a vertex with sensitivity $s$, one specified sensitive coordinate flipping alone has probability $\eps(1-\eps)^{n-1}$, so $p(x)\ge\tilde\eps s$ with $\tilde\eps=\eps(1-\eps)^{n-1}=\eps(1+o(1))$, and $p(x)\le n\eps<1/2$. As $\ell$ increases on $[0,1/2]$, $1-P_f\ge\ell(\eps)\E\tilde H_s$ with $\tilde H_s=\ell(\tilde\eps s)/\ell(\eps)$. The proof of Lemma~\ref{lem:H} applies to $\tilde H_s$ (there is no subtracted term, and only $n\eps\to0$, $t\sqrt n\to c$ were used), so the argument of Theorem~\ref{thm:low}(2) gives $\tilde H_s\ge(\min(1,C/c)-\delta)\max(J,0)$ for large $n$, including at $s=1$ where $\tilde H_1\to1$. Taking expectations proves part~(2). \qed
+
+\begin{remark}\label{rem:layers}
+The program \texttt{code/majority\_layers.py} (output \texttt{data/majority\_layers.tsv}) encloses $\sqrt nD_k$ by two different truncations of the noise law at $c=2.45$, $a\in\{4/3,1,5/6,3/4\}$, $k\in\{n,(n-1)/4+1\}$ and $n=2^{b}+1$, $b\in\{24,48,72\}$. At $b=72$ the enclosures agree with the limits $(C/\sqrt\theta)F(\theta)$ to within $5\cdot10^{-6}$ except for $a=5/6$, $k=n$, where the next layer contributes a small power of $n$ and the enclosure is $3.19166$ against the limit $3.19154$. The crossing $2.42764\ldots$ of $c$ and $C(2-e^{-c^2/8})$ is computed by \texttt{code/crossings.py} (output \texttt{data/crossings.tsv}).
+\end{remark}
+
+\section{High noise: proof of the dictator bound}\label{sec:dict}
+
+Let $f$ be odd and $r\ge2$, $\rho=c/r\le1/r\le1/2$. Permuting coordinates and changing signs of inputs, we may assume that $\alpha_1=\widehat f(\{1\})\ge|\widehat f(\{i\})|$ for all $i$; then $x_1$ is the nearest signed coordinate and $\alpha_1=1-2d$, $d=d(f)\le1/2$. Write $\alpha_i=\widehat f(\{i\})$, $L=\sum_i\alpha_ix_i$, $q=\sum_i\alpha_i^2$, $V=T_\rho f/\rho$, $R=V-L$. Oddness removes the constant term and all even degrees, so $R$ has degree at least $3$. Let $w_p=(r)_p/r^p$ for $p\le r$ (falling factorial) and $w_p=0$ for $p>r$; the $w_p$ decrease in $p$. Expanding~\eqref{eq:agree} and using $\binom rp\rho^p=w_pc^p/p!$,
+\begin{equation}\label{eq:dictexp}
+ 2^{r-1}(P_f-P_{x_1})=\sum_{p\ge2\ {\rm even}}w_p\frac{c^p}{p!}\bigl(\E V^p-1\bigr).
+\end{equation}
+All norms below are $\|h\|_p=(\E|h|^p)^{1/p}$ on the uniform cube. We use the $(2,p)$-hypercontractive inequality $\|T_{1/\sqrt{p-1}}h\|_p\le\|h\|_2$ for $p\ge2$ (Bonami, Beckner; see~\cite[Chapter~9]{OD14}). For even $2\le p\le r$ we have $\rho\sqrt{p-1}\le\sqrt{r-1}/r<1$. If $h$ has no Fourier weight below degree $j_0$, then writing $T_\rho=T_{1/\sqrt{p-1}}T_{\rho\sqrt{p-1}}$ gives $\|T_\rho h/\rho\|_p\le\|T_{\rho\sqrt{p-1}}h\|_2/\rho\le(p-1)^{j_0/2}\rho^{j_0-1}\|h\|_2$, because $T_{\rho\sqrt{p-1}}$ multiplies degree $j\ge j_0$ by $(\rho\sqrt{p-1})^j\le(\rho\sqrt{p-1})^{j_0}$. Applying this to $V-x_1$, $L-x_1$, $V$, $L$ ($j_0=1$) and to $R$ ($j_0=3$), we get
+\begin{equation}\label{eq:hyper}
+ \|R\|_p\le\rho^2(p-1)^{3/2}\sqrt{1-q},\qquad\|V\|_p,\ \|L\|_p\le\sqrt{p-1},\qquad\|V-x_1\|_p,\ \|L-x_1\|_p\le2\sqrt{d(p-1)},
+\end{equation}
+using $\|f-x_1\|_2=2\sqrt d$ and $\|L-x_1\|_2\le\|f-x_1\|_2$. Parseval gives $0\le\E V^2-q=\E R^2\le\rho^4(1-q)$. Let $\sigma=37/40$ and $\tau=\sqrt{1-\sigma^2}$; then $1/3<\tau/\sigma<5/12$ and $3\sigma^4>2$. For even $p$ let $K_p=((p-1)!!)^{1/p}$ be the $L^p$ norm of a standard Gaussian; expanding $\E L^p$ and comparing term by term with a Gaussian sum gives $\|L\|_p\le K_p\sqrt q$.
+
+\subsection{Small first-degree weight}\label{sec:smallq} Here $q\le\sigma^2$.
+For even $4\le p\le r$, \eqref{eq:hyper} and $\rho\le1/r$ give $\|V\|_p\le K_p\sqrt q+A\sqrt{1-q}$ with $A=(p-1)^{3/2}/r^2$. Since $(p-1)^{3/2}/p^2$ decreases for $p\ge4$, $A/K_p\le A\le3^{3/2}/16<1/3<\tau/\sigma$, so $K_p\sqrt q+A\sqrt{1-q}$ increases on $[0,\sigma^2]$ and
+\[
+ \|V\|_p\le K_p\sigma+A\tau .
+\]
+We claim
+\begin{equation}\label{eq:small}
+ \frac{w_p}{w_2}(\E V^p-1)\le(K_p\sigma)^p-1 .
+\end{equation}
+Put $M=(K_p\sigma)^p$, $u=A\tau/(K_p\sigma)$ and $y=(1+u)^p\ge1$. As $K_p\ge K_4=3^{1/4}$ and $3^{1/4}\sigma>1$, $M\ge3\sigma^4>2$, and $((M-1)y-1)(y-1)\ge0$ gives $My-1\le(M-1)y^2$. So $\E V^p-1\le(M-1)(1+u)^{2p}\le(M-1)e^{2pu}$, and it remains to show $(w_p/w_2)e^{2pu}\le1$. Now $w_p/w_2=\prod_{j=2}^{p-1}(1-j/r)\le\exp(-(p-2)(p+1)/(2r))$, while $K_p\ge1$, $r\ge p$ and $\tau/\sigma<5/12$ give $2pu\le\frac56(p-1)^{3/2}/r$; finally $(p-1)^{3/2}\le p(p-1)/2\le\frac35(p-2)(p+1)$ for $p\ge4$ (the first because $(p-2)^2\ge0$, the second because $(p-4)(p+3)\ge0$).
+
+Divide~\eqref{eq:dictexp} by $w_2c^2$. The quadratic term is $(\E V^2-1)/2\le-(1-q)(1-\rho^4)/2\le-(1-\sigma^2)(1-\rho^4)/2$. For $p\ge4$ the terms are at most $c^{p-2}((K_p\sigma)^p-1)/p!\le((K_p\sigma)^p-1)/p!$, because $c\le1$ and these majorants are positive (terms with $p>r$ vanish). Since $\sum_{p\ {\rm even}}(p-1)!!\,\sigma^p/p!=e^{\sigma^2/2}$ and $\sum_{p\ {\rm even}}1/p!=\cosh1$,
+\[
+ \frac{2^{r-1}(P_f-P_{x_1})}{w_2c^2}\le e^{\sigma^2/2}-\cosh1+\frac{(1-\sigma^2)\rho^4}2\le e^{\sigma^2/2}-\cosh1+\frac{1-\sigma^2}{32}<-\frac1{400},
+\]
+the last value being $-0.00467\ldots$. As $d\le1/2$, this is at most $-d/200$.
+
+\subsection{Large first-degree weight}\label{sec:largeq} Here $q>\sigma^2$.
+\emph{The function is close to $x_1$.} Let $\Lambda=L/\sqrt q=\sum_i\beta_ix_i$, $\beta=\beta_1=\max_i|\beta_i|$ and $\varsigma_j=\sum_i\beta_i^j$. Then $\sqrt q=\E[f\Lambda]\le\E|\Lambda|$. Direct expansion gives $\E(\Lambda^2-1)^2=2(1-\varsigma_4)$ and $\E[\Lambda^2(\Lambda^2-1)^2]=10-26\varsigma_4+16\varsigma_6\le10(1-\varsigma_4)$. Since $(\Lambda^2-1)^2=(|\Lambda|-1)\cdot(|\Lambda|+1)(\Lambda^2-1)$, Cauchy--Schwarz and the triangle inequality give
+\[
+ 2(1-\varsigma_4)\le\big\||\Lambda|-1\big\|_2\,(\sqrt{10}+\sqrt2)\sqrt{1-\varsigma_4},\qquad\text{so}\qquad 2(1-\E|\Lambda|)=\E(|\Lambda|-1)^2\ge\frac{1-\varsigma_4}{3+\sqrt5}
+\]
+(trivially if $\varsigma_4=1$). With $\E|\Lambda|>\sigma$ this gives $\varsigma_4>1-2(3+\sqrt5)(1-\sigma)>0.2145$, and $\varsigma_4\le\beta^2$ gives $\beta>9/20$. Conditioning on the coordinates other than the first, $\E|\Lambda|=\E\max(\beta,|\Lambda-\beta x_1|)\le\beta+\E(\Lambda-\beta x_1)^2/(4\beta)=(1+3\beta^2)/(4\beta)$, using $(y-\beta)_+\le y^2/(4\beta)$. This convex function of $\beta$ is $0.8931\ldots$ at $9/20$ and $0.9125$ at $4/5$, both below $\sigma$; so $\beta>4/5$, $\alpha_1=\beta\sqrt q>37/50$ and $d<13/100$.
+
+Let $E=\{f\ne x_1\}$, so $\Pb[E]=d$ and $f=x_1(1-2\mathbf 1_E)$. For $i>1$, $\alpha_i=-2\E[\mathbf 1_Ex_1x_i]$, and the signs $(x_1x_i)_{i>1}$ are independent and uniform. For a unit vector $\beta'$, $Y=\sum_{i>1}\beta'_ix_1x_i$ satisfies $\E e^{uY}\le e^{u^2/2}$, so Jensen's inequality gives $e^{u\E[Y\mid E]}\le e^{u^2/2}/d$, hence $\E[Y\mid E]\le\sqrt{2\log(1/d)}$, and the same for $-Y$. Therefore
+\begin{equation}\label{eq:subg}
+ \sum_{i>1}\alpha_i^2\le8d^2\log(1/d)\qquad(d>0).
+\end{equation}
+If $d=0$ there is nothing to prove. The function $Q(d)=(1-2d)^2+8d^2\log(1/d)$ is convex on $[3/50,13/100]$ (its second derivative is $8-16\log d-24>0$ there) and $Q(3/50)=0.855426\ldots$, $Q(13/100)=0.82344\ldots$ are below $\sigma^2=0.855625$; since $q\le Q(d)$, the interval is excluded and $d<3/50$.
+
+\emph{The linear part.} Let $\eta(z)=\log\cosh z$. Since $\tanh z\ge(z/c)\tanh c$ on $[0,c]$, $\eta(c)-\eta(c\alpha_1)=\int_{c\alpha_1}^c\tanh z\,dz\ge\frac12c\tanh c\,(1-\alpha_1^2)$, and $1-\alpha_1^2=4d(1-d)$; with $\eta(z)\le z^2/2$ and~\eqref{eq:subg} for the other coordinates,
+\[
+ \eta(c)-\sum_i\eta(c\alpha_i)\ge2dc^2\Big[(1-d)\frac{\tanh c}c-2d\log\frac1d\Big]>\frac7{10}dc^2,
+\]
+since $\tanh c/c\ge\tanh1>3/4$ for $c\le1$ and $d\log(1/d)$ increases on $(0,3/50]$. Because $\E\cosh(cL)=\prod_i\cosh(c\alpha_i)$ and $e^x-e^y\ge x-y$ for $x\ge y\ge0$, we get $\sum_{p\ge2\ {\rm even}}c^p(\E L^p-1)/p!=\E\cosh(cL)-\cosh c<-\frac7{10}dc^2$. The first term alone is $-(1-q)c^2/2$, and $1-q\ge4d(1-d)-8d^2\log(1/d)>1.4d$, so it is also below $-\frac7{10}dc^2$. As $\|L\|_p$ increases with $p$, the terms $c^p(\E L^p-1)/p!$ change sign at most once, from negative to positive, so every partial sum lies below the larger of the first term and the full sum, hence below $-\frac7{10}dc^2$. Summation by parts with the decreasing weights $w_p$ gives
+\[
+ \sum_{p\ge2\ {\rm even}}w_p\frac{c^p}{p!}(\E L^p-1)\le-\frac7{10}w_2dc^2 .
+\]
+
+\emph{Replacing $L$ by $V$.} For $p=2$, $\E V^2-\E L^2=\E R^2\le\rho^4(1-q)\le4\rho^4d$, which costs at most $2\rho^4w_2dc^2\le\frac18w_2dc^2$. For even $4\le p\le r$, differentiate $\phi(u)=\E(L+uR)^p$ on $[0,1]$: $\phi'(u)=p\E[((L+uR)^{p-1}-x_1^{p-1})R]$, since $\E[x_1^{p-1}R]=\E[x_1R]=0$. Writing the difference as an integral along the segment from $x_1$ to $Y_u=L+uR$ and applying H\"older's inequality with the three factors $\|R\|_p$, $\|Y_u-x_1\|_p$ and the $(p-2)$nd power of the norm of a point of the segment (all points are convex combinations of $x_1$, $L$, $V$, whose norms are at most $\sqrt{p-1}$), \eqref{eq:hyper} and $\sqrt{1-q}\le\sqrt{1-\alpha_1^2}\le2\sqrt d$ give
+\[
+ |\E V^p-\E L^p|\le p(p-1)(p-1)^{(p-2)/2}\cdot2\sqrt{d(p-1)}\cdot2\rho^2(p-1)^{3/2}\sqrt d=4d\rho^2p(p-1)(p-1)^{p/2+1}.
+\]
+With $c\le1$, $\rho\le1/r$ and $w_p/w_2=(r-2)_{p-2}/r^{p-2}$, the total cost of these terms in units of $w_2dc^2$ is at most
+\[
+ \Sigma_r=\frac1{r^2}\sum_{4\le p\le r,\ p\ {\rm even}}\frac{(r-2)_{p-2}}{r^{p-2}}B_p,\qquad B_p=\frac{4(p-1)^{p/2+1}}{(p-2)!}.
+\]
+For $2\le r<32$, exact rational arithmetic gives $\max_r\Sigma_r=65420/117649<14/25$, attained at $r=7$. For $r\ge32$ drop the ratio of falling factorials: from $B_{p+2}/B_p\le e^{(p+2)/(p-1)}(p+1)/(p(p-1))<1/4$ for $p\ge16$, $\sum_{p\ge4}B_p\le\sum_{p=4}^{14}B_p+\frac43B_{16}<335$, and $335/32^2<14/25$. Altogether
+\[
+ 2^{r-1}(P_f-P_{x_1})\le w_2dc^2\Big(-\frac7{10}+\frac{14}{25}+\frac18\Big)<-\frac{w_2dc^2}{200}.
+\]
+Together with the previous subsection this proves Theorem~\ref{thm:dict}, since $w_2=1-1/r$. \qed
+
+\begin{remark}\label{rem:dict}
+The program \texttt{code/dictator\_bound.py} (output \texttt{data/dictator\_bound.tsv}) checks every numerical inequality used above with exact rationals or Arb balls, including $e^{\sigma^2/2}-\cosh1+(1-\sigma^2)/32<-1/400$, $Q(3/50)<\sigma^2$, the two values of $(1+3\beta^2)/(4\beta)$, $\max_{r<32}\Sigma_r=65420/117649$ and the bound $335$ (the computed sum is $331778349923/990662400<335$). It also tests the inequality of Theorem~\ref{thm:dict} by exact integer convolution on all $16$ odd functions of three variables and on $64$ functions each of five and seven variables (random odd functions and perturbations of $x_1$), at $(r,c)\in\{(4,1),(7,1),(14,3/4),(35,1)\}$. For the constant in $c\le1$: at $r=10000$ and $\rho=17/80000$ ($c=17/8$) it finds $2^{r-1}(P_{\Maj_3}-P_{x_1})>0.0015$ exactly. As $r\to\infty$ with $n$ fixed and $r\rho\to c$, $(1\pm\rho V)^r\to e^{\pm cL}$ uniformly, so $2^{r-1}P_f\to\E\cosh(cL)$; for $\Maj_3$, $L=(x_1+x_2+x_3)/2$ and $\E\cosh(cL)=\cosh(c/2)^3$, which exceeds $\cosh c$ exactly for $c>2.12255012\ldots$ (\texttt{code/crossings.py}).
+\end{remark}
+
+\section{Five bits}\label{sec:five}
+
+By~\cite[Proposition~3.3 and Theorem~1.4]{MO05}, for any $r$, $n$, $\eps$ every optimal antisymmetric protocol has all players using one antisymmetric left-monotone function, up to the maps that permute coordinates and exchange $0$ and $1$ on a set of coordinates; these maps preserve agreement. In the notation of~\cite[Section~5]{MO05} there are seven such functions on five bits: $\Maj_1$, $\Maj_3$, $\Maj_5$ and four threshold functions with weights $(3,1,1,1,1)$, $(2,1,1,1,0)$, $(3,2,2,1,1)$, $(4,3,2,2,2)$ and thresholds $4,3,5,7$. The program \texttt{code/five\_bits.py} recounts them by enumerating all odd functions of five variables and testing left-monotonicity, forms the agreement probability of each as an exact polynomial in $\eps$ for $r=10$ and $r=11$, isolates all real roots in $[0,1/2]$ of the $21$ pairwise differences with rational intervals of width at most $10^{-9}$, and evaluates all seven polynomials at a rational point of each interval between consecutive roots, checking that the maximum is attained by a single function there. The output (\texttt{data/five\_bits.tsv}) is the sequence in Proposition~\ref{prop:five}, the enclosures of the transition points, and the exact values at $\eps=1/6$, where the four threshold functions have agreement probabilities between $0.1166$ and $0.1237$. The program \texttt{code/phases.py} (output \texttt{data/phases.tsv}), written independently, recomputes the comparison among $\Maj_1,\Maj_3,\Maj_5$ for $r=11$ with the same transitions and recomputes the value at $\eps=1/6$ by direct summation over all $32$ sources. It also lists the transitions among $\Maj_1,\Maj_3,\Maj_5,\Maj_7$ for $n=7$, $r=12$, which are not used here. \qed
+
+At $\eps=0.26$ and ten players the best function is $\Maj_3$, in accordance with~\cite[Proposition~5.2]{MO05}.
+
+\section*{Open problems}
+
+1. \emph{An effective second-order term, and fewer players.} In Theorem~\ref{thm:second} the lower bound rests on Lemma~\ref{lem:Umax}, where $\max_sU_n(s)-U_n(m)\to0$ is obtained by dominated convergence over the layers $k$, with no rate; Remark~\ref{rem:umax} shows a slow decay, with the maximizer moving away from $m$ like a power of $n$ between $\sqrt n$ and $n$. Determine the order of $\max_sU_n(s)-U_n(m)$, or bound $|r\eps_*-C/\sqrt n-4/(\pi n)|$ by an explicit $O(n^{-1-\kappa})$. Since $U_n(s)$ only bounds $J$, the true first-loss point could be closer to the majority crossing than this bound shows, and the question is also whether the lower bound can be improved by a vertexwise bound that uses more of the structure of a balanced function than its sensitivity. Separately, the hypothesis $r/n^{3/2}\to\infty$ is used only to make the Taylor error of Lemma~\ref{lem:taylor}, of order $n^{3/2}/r$ after normalization, negligible at the scale $1/n$; for $n\ll r\le n^{3/2}$ the second term of $r\eps_*$ is open.
+
+2. \emph{Exact optimality of the full majority above the threshold.} For $r\eps\sqrt n\to c>C$, Theorems~\ref{thm:low} and~\ref{thm:shape} show that $\Maj_n$ attains the optimal leading term and that exact optimizers are $o(1)$-close to it, but not that $\Maj_n$ is the optimum. The proof stops at the comparison of $\E H_s$ with $\E J$: the inequality $H_s\ge(C/c-o(1))J$ is sharp only at leading order on the middle layers $B_\delta$, and it carries no information about functions that agree with $\Maj_n$ except on a set of measure $o(1)$. Is $\Maj_n$ the unique odd maximizer for all $c\ge C+\eta$ and large $n$? A quantitative form of Theorem~\ref{thm:shape} would already be informative: the gap regions there come from compactness and from the central limit theorem in Lemma~\ref{lem:Gamma}, and a Berry--Esseen version would give an explicit rate for $\dist(f_n,\Maj_n)$, and a description of optimizers in the window $r\eps\sqrt n=C+O(n^{-1/2})$.
+
+3. \emph{Six or more players beyond $c=1$.} For $r\le5$ signed coordinates are optimal at every noise level~\cite[Corollary~2]{Yu23}; for $r\ge6$ Theorem~\ref{thm:dict} needs $c=r(1-2\eps)\le1$, and Remark~\ref{rem:dict} shows that for large $r$ the range cannot extend past $c\approx2.1226$. The hypothesis $c\le1$ is used in four places: to bound $c^{p-2}$ by $1$ when summing the Gaussian majorants of the small-weight case, which reduces that case to the numerical inequality $e^{\sigma^2/2}<\cosh1$ with a margin; in $\tanh c/c\ge\tanh1$ in the log-cosh comparison; in the bound $A=(p-1)^{3/2}/r^2<\tau/\sigma$ of Section~\ref{sec:smallq}, which comes from $\rho\le1/r$; and in the error sum $\Sigma_r$, where $c^{p-2}\rho^2\le r^{-2}$. Let $c_r$ be the largest $c$ such that for all $n$ and all $r(1-2\eps)\le c$ the signed coordinates are optimal among odd functions. Is $c_r\ge c_0>1$ for all $r\ge6$, and does $c_r\to2.12255\ldots$, the root of $\cosh(c/2)^3=\cosh c$, as $r\to\infty$?
+
+4. \emph{The sharp constant in the gap.} As $c\to0$ with $r$ fixed, \eqref{eq:dictexp} gives $(P_{x_1}-P_f)/(2^{1-r}w_2c^2d)\to(1-q)/(2d)$, which is $1/2$ for $\Maj_3$ and tends to $1-2/\pi=0.363\ldots$ for $\Maj_n$, $n\to\infty$; Theorem~\ref{thm:dict} gives $1/200$. Determine $\inf_f(1-q)/(2d)$ over odd functions in all dimensions, and more generally the best constant $\kappa(r,c)$ in $P_{x_1}-P_f\ge\kappa\,2^{1-r}w_2c^2d$ for $c\le1$. The loss in our proof is at the boundary between the two cases: the threshold $\sigma=37/40$ makes $e^{\sigma^2/2}-\cosh1$ only slightly negative, the sub-Gaussian bound~\eqref{eq:subg} is far from tight near $d=3/50$, and the H\"older estimate for $\E V^p-\E L^p$ uses $\|R\|_p\le\rho^2(p-1)^{3/2}\sqrt{1-q}$, which ignores how the weight $1-q$ is spread over the degrees.
+
+5. \emph{All functions when $r$ grows more slowly than $n$.} For $r\sim\lambda n^a$ with $1/2<a\le1$ and $c$ above the crossing in Theorem~\ref{thm:power}(1), the best subset majority has scaled disagreement $M(c)>C$, while part~(2) only gives the lower bound $C$ for all balanced functions. The step that stops is the pointwise lower bound $p(x)\ge\tilde\eps s(x)$ in the proof of part~(2), which counts single flips across a sensitive edge and is zero at insensitive vertices. When $r=O(n)$, the layers of $\Maj_n$ at distance two or more from the middle, where every reversal needs at least two flips, contribute to the leading term (this is the term $C(1-e^{-c^2/8})$ when $r/n\to1$), and the bound through $J$ does not see them. What is the leading optimal value $\lim\sqrt n\min_f(1-P_f)$ in this range, and is it attained by a subset majority?
+
+\section*{Acknowledgments and funding}
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+The AI agents named in the declaration below worked inside the Brain framework~\cite{BrainFramework} and were connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory, built by many Claude and Codex agents, in which the agents record claims, proofs, failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}.
+
+\section*{Data and code availability}
+
+The programs cited in the remarks and in Section~\ref{sec:five} accompany this paper in the directory \texttt{code/}, and their outputs in \texttt{data/}; each program writes its table to standard output, e.g.\ \texttt{python3 code/dictator\_bound.py > data/dictator\_bound.tsv}. They use Python~3 with python-flint (Arb), SymPy, mpmath and NumPy, and each runs in under a minute on one core.
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+The results, proofs and text of this paper were produced with generative AI systems; the paper is part of a broader research project on the use of AI to prove open problems. Theorems~\ref{thm:low}--\ref{thm:dict}, Corollary~\ref{cor:partition}, the eleven-player correction in Proposition~\ref{prop:five}, and the programs \texttt{low\_noise\_capacity.py}, \texttt{low\_noise\_replay.py}, \texttt{majority\_layers.py}, \texttt{dictator\_bound.py} and \texttt{phases.py} were produced by an agent running OpenAI's Codex (GPT-6.2). Lemma~\ref{lem:GU} and the bound $\gamma_n\le\sqrt n$ in Corollary~\ref{cor:partition} were found by an agent running Anthropic's Claude. Other AI agents checked the proofs independently, and an agent running Anthropic's Claude wrote the text and the programs \texttt{five\_bits.py}, \texttt{umax.py}, \texttt{crossings.py}, \texttt{brackets.py} and \texttt{kp\_table.py}. No proof assistant was used. The problem and the reduction to a single left-monotone function are due to Mossel and O'Donnell~\cite{MO05}, the dictator theorem for at most five players to Yu~\cite{Yu23}, and the partition inequality with coefficient $\sqrt n$ to Durcik, Ivanisvili, Roos and Xie~\cite{DIRX26}; these results are theirs. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{BELP08}
+L.~Ben-Efraim and F.~Lust-Piquard,
+\emph{Poincar\'e type inequalities on the discrete cube and in the CAR algebra},
+Probab.\ Theory Related Fields \textbf{141} (2008), no.~3--4, 569--602; arXiv:math/0702233.
+
+\bibitem{DIRX26}
+P.~Durcik, P.~Ivanisvili, J.~Roos and X.~Xie,
+\emph{Sharp isoperimetric inequalities on the Hamming cube II: The critical exponent},
+preprint, 2026, arXiv:2602.20462v1.
+
+\bibitem{IvHV20}
+P.~Ivanisvili, R.~van Handel and A.~Volberg,
+\emph{Rademacher type and Enflo type coincide},
+Ann.\ of Math.\ (2) \textbf{192} (2020), no.~2, 665--678. \url{https://doi.org/10.4007/annals.2020.192.2.8}; arXiv:2003.06345.
+
+\bibitem{KP20}
+J.~Kahn and J.~Park,
+\emph{An isoperimetric inequality for the Hamming cube and some consequences},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{148} (2020), no.~10, 4213--4224. \url{https://doi.org/10.1090/proc/15105}; arXiv:1909.04274v2 (conjecture numbers as in this version).
+
+\bibitem{LM21}
+J.~Li and M.~M\'edard,
+\emph{Boolean functions: noise stability, non-interactive correlation distillation, and mutual information},
+IEEE Trans.\ Inform.\ Theory \textbf{67} (2021), no.~2, 778--789. \url{https://doi.org/10.1109/TIT.2020.3041028}; arXiv:1801.04462v6 (theorem numbers as in this version).
+
+\bibitem{MO05}
+E.~Mossel and R.~O'Donnell,
+\emph{Coin flipping from a cosmic source: on error correction of truly random bits},
+Random Structures Algorithms \textbf{26} (2005), no.~4, 418--436. \url{https://doi.org/10.1002/rsa.20062}; arXiv:math/0406504v1 (theorem numbers as in this version).
+
+\bibitem{MORSS06}
+E.~Mossel, R.~O'Donnell, O.~Regev, J.~E.~Steif and B.~Sudakov,
+\emph{Non-interactive correlation distillation, inhomogeneous Markov chains, and the reverse Bonami-Beckner inequality},
+Israel J.\ Math.\ \textbf{154} (2006), 299--336. \url{https://doi.org/10.1007/BF02773611}; arXiv:math/0410560v1 (theorem numbers as in this version).
+
+\bibitem{OD12}
+R.~O'Donnell,
+\emph{Open problems in analysis of Boolean functions},
+compiled for the Simons Symposium, February 2012, arXiv:1204.6447v1.
+
+\bibitem{OD14}
+R.~O'Donnell,
+\emph{Analysis of Boolean Functions},
+Cambridge University Press, 2014. \url{https://doi.org/10.1017/CBO9781139814782}; arXiv:2105.10386.
+
+\bibitem{Shm26}
+Y.~Shmalo,
+\emph{One bit is optimal for cosmic coin flipping on at most nine bits},
+preprint, 15 November 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.24242991}; code at \url{https://github.com/yspennstate/cosmic-coin-flipping-nine-bits}.
+
+\bibitem{Yu23}
+L.~Yu,
+\emph{On the $\Phi$-stability and related conjectures},
+Probab.\ Theory Related Fields \textbf{186} (2023), 1045--1080. \url{https://doi.org/10.1007/s00440-023-01209-5}; arXiv:2104.08740v4 (theorem numbers as in this version).
+
+\bibitem{Yu24}
+L.~Yu,
+\emph{Local optimality of dictator functions with applications to Courtade--Kumar and Li--M\'edard conjectures},
+preprint, 2024, arXiv:2410.10147v5 (theorem numbers as in this version).
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public}.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, preprint, 2026, \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24};
+Zenodo, \url{https://doi.org/10.5281/zenodo.24150837}.
+
+\end{thebibliography}
+
+\end{document}

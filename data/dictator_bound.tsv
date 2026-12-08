@@ -1,0 +1,6 @@
+near_case_finite_max	7	65420/117649
+tail_series_upper	16	331778349923/990662400
+convolved_tables	3	16
+convolved_tables	5	64
+convolved_tables	7	64
+three_bit_gain_times_1e9_floor	10000	1511341
